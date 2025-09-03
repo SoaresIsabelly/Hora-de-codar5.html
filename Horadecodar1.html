@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>💳 Caixa Eletrônico</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #74ebd5, #ACB6E5);
+      text-align: center;
+      padding: 40px;
+      color: #333;
+    }
+
+    h1 {
+      font-size: 2em;
+      margin-bottom: 10px;
+    }
+
+    .info {
+      font-size: 0.9em;
+      color: #555;
+      margin-bottom: 20px;
+    }
+
+    input, select {
+      padding: 10px;
+      font-size: 1em;
+      border-radius: 5px;
+      border: none;
+      margin: 10px;
+      width: 250px;
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 1em;
+      border: none;
+      border-radius: 5px;
+      background-color: #4CAF50;
+      color: white;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #45a049;
+    }
+
+    #output {
+      margin-top: 20px;
+      font-weight: bold;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <h1>💳 Caixa Eletrônico</h1>
+  <div class="info">🔐 Sua senha de acesso é: <strong>3589</strong></div>
+
+  <div id="login">
+    <input type="text" id="nome" placeholder="Digite seu nome">
+    <button onclick="iniciar()">Entrar</button>
+  </div>
+
+  <div id="menu" class="hidden">
+    <p id="saudacao"></p>
+    <select id="opcao">
+      <option value="1">1 - Saldo</option>
+      <option value="2">2 - Extrato</option>
+      <option value="3">3 - Saque</option>
+      <option value="4">4 - Depósito</option>
+      <option value="5">5 - Transferência</option>
+      <option value="6">6 - Sair</option>
+    </select><br>
+    <button onclick="executar()">Executar</button>
+  </div>
+
+  <div id="output"></div>
+
+  <script>
+    let nomeUsuario = "";
+    let saldo = 1000.00;
+    const senhaCorreta = "3589";
+    let extrato = [
+      "Depósito: R$ 500.00",
+      "Compra: R$ 120.00 - Supermercado",
+      "Depósito: R$ 300.00",
+      "Compra: R$ 80.00 - Farmácia"
+    ];
+
+    function iniciar() {
+      const nome = document.getElementById("nome").value.trim();
+      if (nome === "") return alert("Digite seu nome!");
+      nomeUsuario = nome;
+      document.getElementById("login").classList.add("hidden");
+      document.getElementById("menu").classList.remove("hidden");
+      document.getElementById("saudacao").textContent = `Olá ${nomeUsuario}, é um prazer ter você por aqui!`;
+    }
+
+    function validarSenha() {
+      const senha = prompt("Digite sua senha (dica: está visível acima)");
+      if (senha !== senhaCorreta) {
+        alert("Senha incorreta. Tente novamente.");
+        return false;
+      }
+      return true;
+    }
+
+    function executar() {
+      const opcao = document.getElementById("opcao").value;
+      const output = document.getElementById("output");
+
+      switch (opcao) {
+        case "1":
+          if (validarSenha()) {
+            output.textContent = `Seu saldo é R$ ${saldo.toFixed(2)}`;
+          }
+          break;
+
+        case "2":
+          if (validarSenha()) {
+            output.innerHTML = `📄 Extrato:<br>${extrato.join("<br>")}`;
+          }
+          break;
+
+        case "3":
+          if (validarSenha()) {
+            let valor = parseFloat(prompt("Digite o valor para saque:"));
+            if (isNaN(valor) || valor <= 0 || valor > saldo) {
+              output.textContent = "Operação não autorizada.";
+            } else {
+              saldo -= valor;
+              extrato.push(`Saque: R$ ${valor.toFixed(2)}`);
+              output.textContent = `Saque realizado. Novo saldo: R$ ${saldo.toFixed(2)}`;
+            }
+          }
+          break;
+
+        case "4":
+          let deposito = parseFloat(prompt("Digite o valor para depósito:"));
+          if (isNaN(deposito) || deposito <= 0) {
+            output.textContent = "Operação não autorizada.";
+          } else {
+            saldo += deposito;
+            extrato.push(`Depósito: R$ ${deposito.toFixed(2)}`);
+            output.textContent = `Depósito realizado. Novo saldo: R$ ${saldo.toFixed(2)}`;
+          }
+          break;
+
+        case "5":
+          if (validarSenha()) {
+            let conta = prompt("Digite o número da conta:");
+            if (!/^\d+$/.test(conta)) {
+              output.textContent = "Número de conta inválido.";
+              return;
+            }
+            let valorTransf = parseFloat(prompt("Digite o valor para transferência:"));
+            if (isNaN(valorTransf) || valorTransf <= 0 || valorTransf > saldo) {
+              output.textContent = "Operação não autorizada.";
+            } else {
+              saldo -= valorTransf;
+              extrato.push(`Transferência: R$ ${valorTransf.toFixed(2)} para conta ${conta}`);
+              output.textContent = `Transferência realizada. Novo saldo: R$ ${saldo.toFixed(2)}`;
+            }
+          }
+          break;
+
+        case "6":
+          output.textContent = `${nomeUsuario}, foi um prazer ter você por aqui!`;
+          document.getElementById("menu").classList.add("hidden");
+          break;
+
+        default:
+          output.textContent = "Opção inválida. Escolha entre 1 a 6.";
+      }
+    }
+  </script>
+</body>
+</html>
+
